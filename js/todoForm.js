@@ -11,7 +11,7 @@ export const getFormValues = () => {
   if (!todoForm) return {};
 
   const formValues = {};
-  const controlNameList = ['title'];
+  const controlNameList = ['title', 'priority', 'note'];
   for (const controlName of controlNameList) {
     const controlSelector = `[name=${controlName}]`;
     const control = todoForm.querySelector(controlSelector);

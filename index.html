@@ -18,12 +18,25 @@
   <!-- TODO ITEM TEMPLATE -->
   <template id="todoItemTemplate">
     <li data-todo-id="1">
-      <div class="todo-item">
-        <p id="todoItemTitle" class="todo-item-title">Learn Javascript</p>
-
+      <div class="todo-item-header" data-toggle="collapse">
+        <div class="todo-item-main">
+          <span class="todo-status-icon"><i class="far fa-circle"></i></span>
+          <p id="todoItemTitle" class="todo-item-title">Learn Javascript</p>
+          <span class="todo-priority-badge">高</span>
+        </div>
         <div class="todo-item-actions">
           <button id="todoItemEdit" class="btn btn-secondary"><i class="fas fa-edit"></i></button>
           <button id="todoItemRemove" class="btn btn-danger"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <div class="todo-item-details collapsed">
+        <div class="todo-status-section">
+          <label>状态：</label>
+          <span class="todo-status-text">未完成</span>
+        </div>
+        <div class="todo-note-section">
+          <label>备注：</label>
+          <p class="todo-note-text">暂无备注</p>
         </div>
       </div>
     </li>
@@ -44,6 +57,20 @@
             <label for="todoTitle">What you need to do?</label>
             <input type="text" name="title" class="form-control" id="todoTitle" aria-describedby="emailHelp"
               placeholder="Eg: Practice coding javascript">
+          </div>
+
+          <div class="form-group">
+            <label for="todoPriority">优先级</label>
+            <select name="priority" class="form-control" id="todoPriority">
+              <option value="high">高</option>
+              <option value="medium" selected>中</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="todoNote">备注</label>
+            <textarea name="note" class="form-control" id="todoNote" rows="2" placeholder="添加备注（可选）"></textarea>
           </div>
 
           <button type="submit" class="btn btn-primary">Add to list</button>

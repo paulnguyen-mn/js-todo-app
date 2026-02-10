@@ -20,6 +20,57 @@ const handleTodoDelete = (todo, todoElement) => {
   }
 };
 
+const toggleTodoStatus = (todo, todoElement) => {
+  todo.completed = !todo.completed;
+  
+  const statusIcon = todoElement.querySelector('.todo-status-icon');
+  const statusText = todoElement.querySelector('.todo-status-text');
+  
+  if (todo.completed) {
+    statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+    statusIcon.classList.add('completed');
+    statusText.textContent = '已完成';
+    statusText.classList.add('completed');
+    todoElement.querySelector('.todo-item-title').style.textDecoration = 'line-through';
+    todoElement.querySelector('.todo-item-title').style.color = '#6c757d';
+  } else {
+    statusIcon.innerHTML = '<i class="far fa-circle"></i>';
+    statusIcon.classList.remove('completed');
+    statusText.textContent = '未完成';
+    statusText.classList.remove('completed');
+    todoElement.querySelector('.todo-item-title').style.textDecoration = 'none';
+    todoElement.querySelector('.todo-item-title').style.color = '';
+  }
+};
+
+const toggleTodoDetails = (todoElement) => {
+  const details = todoElement.querySelector('.todo-item-details');
+  if (details.classList.contains('collapsed')) {
+    details.classList.remove('collapsed');
+    details.classList.add('expanded');
+  } else {
+    details.classList.remove('expanded');
+    details.classList.add('collapsed');
+  }
+};
+
+const getPriorityLabel = (priority) => {
+  const labels = {
+    high: '高',
+    medium: '中',
+    low: '低'
+  };
+  return labels[priority] || '中';
+};
+
+const getPriorityClass = (priority) => {
+  const classes = {
+    high: 'priority-high',
+    medium: 'priority-medium',
+    low: 'priority-low'
+  };
+  return classes[priority] || 'priority-medium';
+};
 
 const buildTodoItem = (todo) => {
   // Find todo item template  
@@ -35,13 +86,42 @@ const buildTodoItem = (todo) => {
   const todoElement = todoItemFragment.querySelector('li');
   if (todoElement) {
     todoElement.setAttribute('data-todo-id', todo.id.toString());
+    
+    // Add priority class to li for styling
+    const priorityClass = getPriorityClass(todo.priority || 'medium');
+    todoElement.classList.add(priorityClass);
   }
 
   // - Update todo title
-  const todoTitleElement = todoItemFragment.querySelector('#todoItemTitle');
+  const todoTitleElement = todoElement.querySelector('#todoItemTitle');
   if (todoTitleElement) {
     todoTitleElement.innerText = todo.title;
     todoTitleElement.removeAttribute('id');
+  }
+
+  // - Update priority badge
+  const priorityBadge = todoElement.querySelector('.todo-priority-badge');
+  if (priorityBadge) {
+    priorityBadge.textContent = getPriorityLabel(todo.priority || 'medium');
+    priorityBadge.classList.add(getPriorityClass(todo.priority || 'medium'));
+  }
+
+  // - Update note text
+  const noteText = todoElement.querySelector('.todo-note-text');
+  if (noteText) {
+    noteText.textContent = todo.note || '暂无备注';
+  }
+
+  // Initialize status
+  if (todo.completed) {
+    const statusIcon = todoElement.querySelector('.todo-status-icon');
+    const statusText = todoElement.querySelector('.todo-status-text');
+    statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+    statusIcon.classList.add('completed');
+    statusText.textContent = '已完成';
+    statusText.classList.add('completed');
+    todoTitleElement.style.textDecoration = 'line-through';
+    todoTitleElement.style.color = '#6c757d';
   }
 
   console.log(todoElement);
@@ -49,7 +129,10 @@ const buildTodoItem = (todo) => {
   // Add events
   const todoEditElement = todoElement.querySelector('#todoItemEdit');
   if (todoEditElement) {
-    todoEditElement.addEventListener('click', handleTodoEdit);
+    todoEditElement.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleTodoEdit();
+    });
     todoEditElement.removeAttribute('id');
   }
 
@@ -57,9 +140,29 @@ const buildTodoItem = (todo) => {
   if (todoDeleteElement) {
     todoDeleteElement.addEventListener(
       'click',
-      () => handleTodoDelete(todo, todoElement)
+      (e) => {
+        e.stopPropagation();
+        handleTodoDelete(todo, todoElement);
+      }
     );
     todoDeleteElement.removeAttribute('id');
+  }
+
+  // Toggle status when clicking status icon
+  const statusIcon = todoElement.querySelector('.todo-status-icon');
+  if (statusIcon) {
+    statusIcon.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleTodoStatus(todo, todoElement);
+    });
+  }
+
+  // Toggle details when clicking header
+  const todoHeader = todoElement.querySelector('.todo-item-header');
+  if (todoHeader) {
+    todoHeader.addEventListener('click', () => {
+      toggleTodoDetails(todoElement);
+    });
   }
 
   // Return element
@@ -90,9 +193,6 @@ const renderTodoList = (todoList) => {
 
 
 
-
-
-
 // ----------------
 // MAIN LOGIC
 // ----------------
@@ -100,10 +200,16 @@ const todoList = [
   {
     id: 1,
     title: 'Learn JS NEW',
+    priority: 'high',
+    note: '学习JavaScript基础知识',
+    completed: false,
   },
   {
     id: 2,
     title: 'Code JS NEW',
+    priority: 'medium',
+    note: '练习编写JavaScript代码',
+    completed: true,
   }
 ];
 renderTodoList(todoList);
@@ -133,9 +239,19 @@ const handleTodoFormSubmit = (e, todoForm) => {
   e.preventDefault();
 
   const formValues = getFormValues();
+  
+  // 验证：如果todo没有输入内容，不能添加到list中，并且弹出提示信息
+  if (!formValues.title || formValues.title.trim() === '') {
+    alert('不能输入内容为空！请输入待办事项内容。');
+    return;
+  }
+  
   const newTodo = {
-    id: 3, // should be a random number
-    ...formValues,
+    id: Date.now(), // 使用时间戳作为唯一ID
+    title: formValues.title.trim(),
+    priority: formValues.priority || 'medium',
+    note: formValues.note || '',
+    completed: false,
   };
 
   // Add to todoList
