@@ -21,6 +21,17 @@
       <div class="todo-item">
         <p id="todoItemTitle" class="todo-item-title">Learn Javascript</p>
 
+        <div class="todo-item-details">
+          <div class="todo-item-status">
+            <span class="status-label">状态:</span>
+            <span class="status-value">未完成</span>
+          </div>
+          <div class="todo-item-remark">
+            <span class="remark-label">备注:</span>
+            <span class="remark-value">无</span>
+          </div>
+        </div>
+
         <div class="todo-item-actions">
           <button id="todoItemEdit" class="btn btn-secondary"><i class="fas fa-edit"></i></button>
           <button id="todoItemRemove" class="btn btn-danger"><i class="fas fa-trash"></i></button>
@@ -44,6 +55,15 @@
             <label for="todoTitle">What you need to do?</label>
             <input type="text" name="title" class="form-control" id="todoTitle" aria-describedby="emailHelp"
               placeholder="Eg: Practice coding javascript">
+          </div>
+
+          <div class="form-group">
+            <label for="todoPriority">Priority</label>
+            <select name="priority" class="form-control" id="todoPriority">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
           </div>
 
           <button type="submit" class="btn btn-primary">Add to list</button>

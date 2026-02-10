@@ -42,6 +42,19 @@ const buildTodoItem = (todo) => {
   if (todoTitleElement) {
     todoTitleElement.innerText = todo.title;
     todoTitleElement.removeAttribute('id');
+    // Add priority background color
+    if (todo.priority === 'high') {
+      todoTitleElement.style.backgroundColor = '#ffcccc';
+    }
+  }
+
+  // - Update todo details
+  const todoDetailsElement = todoItemFragment.querySelector('.todo-item-details');
+  if (todoDetailsElement) {
+    // Add click event to toggle details
+    todoTitleElement.addEventListener('click', () => {
+      todoDetailsElement.style.display = todoDetailsElement.style.display === 'none' ? 'block' : 'none';
+    });
   }
 
   console.log(todoElement);
@@ -112,29 +125,35 @@ renderTodoList(todoList);
 // ADD TODO 
 
 // const getFormValues = () => {
-//   const todoForm = document.querySelector('#todoForm');
-//   if (!todoForm) return {};
+//   const getFormValues = () => {
+  const todoForm = document.querySelector('#todoForm');
+  if (!todoForm) return {};
 
-//   const formValues = {};
-//   const controlNameList = ['title'];
-//   for (const controlName of controlNameList) {
-//     const controlSelector = `[name=${controlName}]`;
-//     const control = todoForm.querySelector(controlSelector);
-//     const controlValue = control ? control.value : control;
+  const formValues = {};
+  const controlNameList = ['title', 'priority'];
+  for (const controlName of controlNameList) {
+    const controlSelector = `[name=${controlName}]`;
+    const control = todoForm.querySelector(controlSelector);
+    const controlValue = control ? control.value : control;
 
-//     formValues[controlName] = controlValue;
-//   }
+    formValues[controlName] = controlValue;
+  }
 
-//   return formValues;
-// };
+  return formValues;
+};
 
 const handleTodoFormSubmit = (e, todoForm) => {
   console.log('Form submit: ', getFormValues());
   e.preventDefault();
 
   const formValues = getFormValues();
+  if (!formValues.title || formValues.title.trim() === '') {
+    alert('Todo内容不能为空！');
+    return;
+  }
+
   const newTodo = {
-    id: 3, // should be a random number
+    id: Math.floor(Math.random() * 1000), // random number
     ...formValues,
   };
 
