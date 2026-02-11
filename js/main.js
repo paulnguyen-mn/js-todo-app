@@ -4,16 +4,28 @@ import todoFormUtils, { getFormValues, hello } from './todoForm.js';
 todoFormUtils.hello();
 
 
-const handleTodoEdit = () => {
-  console.log('Edit ne');
+const handleTodoEdit = (todo, todoElement) => {
+  const newTitle = prompt('编辑待办事项:', todo.title);
+  if (newTitle !== null && newTitle.trim() !== '') {
+    todo.title = newTitle.trim();
+    const titleElement = todoElement.querySelector('.todo-item-title');
+    if (titleElement) {
+      titleElement.innerText = todo.title;
+    }
+  }
 };
 
 const handleTodoDelete = (todo, todoElement) => {
   // Confirm user to delete
-  const confirmMessage = `Are you sure to delete "${todo.title}"`;
+  const confirmMessage = `确定要删除 "${todo.title}" 吗？`;
   if (window.confirm(confirmMessage)) {
     console.log('Delete todo: ', todo, todoElement);
-    // TODO: Remove todo from todo list
+    
+    // Remove todo from todoList array
+    const index = todoList.findIndex(t => t.id === todo.id);
+    if (index > -1) {
+      todoList.splice(index, 1);
+    }
 
     // Remove element from UI
     todoElement.remove();
@@ -25,32 +37,39 @@ const toggleTodoStatus = (todo, todoElement) => {
   
   const statusIcon = todoElement.querySelector('.todo-status-icon');
   const statusText = todoElement.querySelector('.todo-status-text');
+  const titleElement = todoElement.querySelector('.todo-item-title');
   
   if (todo.completed) {
     statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
     statusIcon.classList.add('completed');
     statusText.textContent = '已完成';
     statusText.classList.add('completed');
-    todoElement.querySelector('.todo-item-title').style.textDecoration = 'line-through';
-    todoElement.querySelector('.todo-item-title').style.color = '#6c757d';
+    if (titleElement) {
+      titleElement.style.textDecoration = 'line-through';
+      titleElement.style.color = '#6c757d';
+    }
   } else {
     statusIcon.innerHTML = '<i class="far fa-circle"></i>';
     statusIcon.classList.remove('completed');
     statusText.textContent = '未完成';
     statusText.classList.remove('completed');
-    todoElement.querySelector('.todo-item-title').style.textDecoration = 'none';
-    todoElement.querySelector('.todo-item-title').style.color = '';
+    if (titleElement) {
+      titleElement.style.textDecoration = 'none';
+      titleElement.style.color = '';
+    }
   }
 };
 
 const toggleTodoDetails = (todoElement) => {
   const details = todoElement.querySelector('.todo-item-details');
-  if (details.classList.contains('collapsed')) {
-    details.classList.remove('collapsed');
-    details.classList.add('expanded');
-  } else {
-    details.classList.remove('expanded');
-    details.classList.add('collapsed');
+  if (details) {
+    if (details.classList.contains('collapsed')) {
+      details.classList.remove('collapsed');
+      details.classList.add('expanded');
+    } else {
+      details.classList.remove('expanded');
+      details.classList.add('collapsed');
+    }
   }
 };
 
@@ -79,18 +98,18 @@ const buildTodoItem = (todo) => {
 
   // Clone template
   const todoItemFragment = todoItemTemplate.content.cloneNode(true);
-  console.log(todoItemFragment);
+  
+  // Get the li element from the fragment
+  const todoElement = todoItemFragment.querySelector('li');
+  if (!todoElement) return null;
 
   // Fill data: 
   // - Update li data-todo-id
-  const todoElement = todoItemFragment.querySelector('li');
-  if (todoElement) {
-    todoElement.setAttribute('data-todo-id', todo.id.toString());
-    
-    // Add priority class to li for styling
-    const priorityClass = getPriorityClass(todo.priority || 'medium');
-    todoElement.classList.add(priorityClass);
-  }
+  todoElement.setAttribute('data-todo-id', todo.id.toString());
+  
+  // Add priority class to li for styling
+  const priorityClass = getPriorityClass(todo.priority || 'medium');
+  todoElement.classList.add(priorityClass);
 
   // - Update todo title
   const todoTitleElement = todoElement.querySelector('#todoItemTitle');
@@ -116,35 +135,36 @@ const buildTodoItem = (todo) => {
   if (todo.completed) {
     const statusIcon = todoElement.querySelector('.todo-status-icon');
     const statusText = todoElement.querySelector('.todo-status-text');
-    statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
-    statusIcon.classList.add('completed');
-    statusText.textContent = '已完成';
-    statusText.classList.add('completed');
-    todoTitleElement.style.textDecoration = 'line-through';
-    todoTitleElement.style.color = '#6c757d';
+    if (statusIcon) {
+      statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+      statusIcon.classList.add('completed');
+    }
+    if (statusText) {
+      statusText.textContent = '已完成';
+      statusText.classList.add('completed');
+    }
+    if (todoTitleElement) {
+      todoTitleElement.style.textDecoration = 'line-through';
+      todoTitleElement.style.color = '#6c757d';
+    }
   }
 
-  console.log(todoElement);
-
-  // Add events
+  // Add events - 必须在fragment被添加到DOM之前绑定事件
   const todoEditElement = todoElement.querySelector('#todoItemEdit');
   if (todoEditElement) {
     todoEditElement.addEventListener('click', (e) => {
       e.stopPropagation();
-      handleTodoEdit();
+      handleTodoEdit(todo, todoElement);
     });
     todoEditElement.removeAttribute('id');
   }
 
   const todoDeleteElement = todoElement.querySelector('#todoItemRemove');
   if (todoDeleteElement) {
-    todoDeleteElement.addEventListener(
-      'click',
-      (e) => {
-        e.stopPropagation();
-        handleTodoDelete(todo, todoElement);
-      }
-    );
+    todoDeleteElement.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleTodoDelete(todo, todoElement);
+    });
     todoDeleteElement.removeAttribute('id');
   }
 
@@ -185,7 +205,9 @@ const renderTodoList = (todoList) => {
     const todoItemElement = buildTodoItem(todo);
 
     // Add to ul element
-    todoListElement.appendChild(todoItemElement);
+    if (todoItemElement) {
+      todoListElement.appendChild(todoItemElement);
+    }
   }
 };
 
@@ -217,23 +239,6 @@ renderTodoList(todoList);
 // ---------------------------
 // ADD TODO 
 
-// const getFormValues = () => {
-//   const todoForm = document.querySelector('#todoForm');
-//   if (!todoForm) return {};
-
-//   const formValues = {};
-//   const controlNameList = ['title'];
-//   for (const controlName of controlNameList) {
-//     const controlSelector = `[name=${controlName}]`;
-//     const control = todoForm.querySelector(controlSelector);
-//     const controlValue = control ? control.value : control;
-
-//     formValues[controlName] = controlValue;
-//   }
-
-//   return formValues;
-// };
-
 const handleTodoFormSubmit = (e, todoForm) => {
   console.log('Form submit: ', getFormValues());
   e.preventDefault();
@@ -242,7 +247,7 @@ const handleTodoFormSubmit = (e, todoForm) => {
   
   // 验证：如果todo没有输入内容，不能添加到list中，并且弹出提示信息
   if (!formValues.title || formValues.title.trim() === '') {
-    alert('不能输入内容为空！请输入待办事项内容。');
+    alert('不能输入为空！请输入待办事项内容。');
     return;
   }
   
@@ -264,6 +269,9 @@ const handleTodoFormSubmit = (e, todoForm) => {
 
     if (todoElement) {
       todoListElement.appendChild(todoElement);
+      
+      // 确保列表可见 - 滚动到新添加的元素
+      todoElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
@@ -272,6 +280,5 @@ const handleTodoFormSubmit = (e, todoForm) => {
 
 const todoForm = document.querySelector('#todoForm');
 if (todoForm) {
-  // todoForm.addEventListener('submit', e => handleTodoFormSubmit(e));
   todoForm.addEventListener('submit', e => handleTodoFormSubmit(e, todoForm));
 }
