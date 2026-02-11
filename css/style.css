@@ -34,24 +34,125 @@ ul {
 /**************** */
 ul.todo-list {}
 
-ul.todo-list .todo-item {
+ul.todo-list li {
+  margin-bottom: 1rem;
+  border: 1px solid #ccc;
+  border-radius: .25rem;
+  overflow: hidden;
+}
+
+ul.todo-list .todo-item-header {
   display: flex;
   flex-flow: row wrap;
   justify-content: space-between;
   align-items: center;
   padding: .5rem 1rem;
-  margin-bottom: 1rem;
-
-  border: 1px solid #ccc;
-  border-radius: .25rem;
+  cursor: pointer;
+  background-color: #fff;
+  transition: background-color 0.2s;
 }
 
-ul.todo-list .todo-item .todo-item-title {
+ul.todo-list .todo-item-header:hover {
+  background-color: #f8f9fa;
+}
+
+ul.todo-list .todo-item-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+ul.todo-list .todo-item-title {
   margin: 0;
+  flex: 1;
 }
 
-ul.todo-list .todo-item .todo-item-actions {}
+ul.todo-list .todo-status-icon {
+  color: #6c757d;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
 
+ul.todo-list .todo-status-icon.completed {
+  color: #28a745;
+}
+
+ul.todo-list .todo-priority-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+ul.todo-list .todo-priority-badge.priority-high {
+  background-color: #dc3545;
+}
+
+ul.todo-list .todo-priority-badge.priority-medium {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+ul.todo-list .todo-priority-badge.priority-low {
+  background-color: #28a745;
+}
+
+ul.todo-list .todo-item-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+ul.todo-list .todo-item-details {
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+}
+
+ul.todo-list .todo-item-details.collapsed {
+  display: none;
+}
+
+ul.todo-list .todo-item-details.expanded {
+  display: block;
+}
+
+ul.todo-list .todo-status-section,
+ul.todo-list .todo-note-section {
+  margin-bottom: 0.5rem;
+}
+
+ul.todo-list .todo-status-section label,
+ul.todo-list .todo-note-section label {
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+  display: inline-block;
+}
+
+ul.todo-list .todo-status-text {
+  color: #6c757d;
+}
+
+ul.todo-list .todo-status-text.completed {
+  color: #28a745;
+  font-weight: bold;
+}
+
+ul.todo-list .todo-note-text {
+  margin: 0;
+  color: #495057;
+  white-space: pre-wrap;
+}
+
+/* 高优先级Todo项红色背景 */
+ul.todo-list li.priority-high > .todo-item-header {
+  background-color: #f8d7da;
+}
+
+ul.todo-list li.priority-high > .todo-item-header:hover {
+  background-color: #f5c6cb;
+}
 
 footer {
   text-align: center;
