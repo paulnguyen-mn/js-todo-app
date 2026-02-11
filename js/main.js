@@ -42,6 +42,29 @@ const buildTodoItem = (todo) => {
   if (todoTitleElement) {
     todoTitleElement.innerText = todo.title;
     todoTitleElement.removeAttribute('id');
+    // Add priority background color
+    if (todo.priority === 'high') {
+      todoTitleElement.style.backgroundColor = '#ffcccc';
+      todoTitleElement.style.padding = '10px';
+      todoTitleElement.style.borderRadius = '5px';
+    }
+  }
+
+  // - Update todo details
+  const todoDetailsElement = todoItemFragment.querySelector('.todo-item-details');
+  if (todoDetailsElement) {
+    // Set initial display to none
+    todoDetailsElement.style.display = 'none';
+    // Add click event to toggle details
+    todoTitleElement.addEventListener('click', () => {
+      todoDetailsElement.style.display = todoDetailsElement.style.display === 'none' ? 'block' : 'none';
+    });
+  }
+
+  // - Update priority display
+  const priorityValueElement = todoItemFragment.querySelector('.priority-value');
+  if (priorityValueElement && todo.priority) {
+    priorityValueElement.innerText = todo.priority.charAt(0).toUpperCase() + todo.priority.slice(1);
   }
 
   console.log(todoElement);
@@ -100,10 +123,12 @@ const todoList = [
   {
     id: 1,
     title: 'Learn JS NEW',
+    priority: 'high'
   },
   {
     id: 2,
     title: 'Code JS NEW',
+    priority: 'medium'
   }
 ];
 renderTodoList(todoList);
@@ -111,30 +136,34 @@ renderTodoList(todoList);
 // ---------------------------
 // ADD TODO 
 
-// const getFormValues = () => {
-//   const todoForm = document.querySelector('#todoForm');
-//   if (!todoForm) return {};
+const getFormValues = (todoForm) => {
+  if (!todoForm) return {};
 
-//   const formValues = {};
-//   const controlNameList = ['title'];
-//   for (const controlName of controlNameList) {
-//     const controlSelector = `[name=${controlName}]`;
-//     const control = todoForm.querySelector(controlSelector);
-//     const controlValue = control ? control.value : control;
+  const formValues = {};
+  const controlNameList = ['title', 'priority'];
+  for (const controlName of controlNameList) {
+    const controlSelector = `[name=${controlName}]`;
+    const control = todoForm.querySelector(controlSelector);
+    const controlValue = control ? control.value : control;
 
-//     formValues[controlName] = controlValue;
-//   }
+    formValues[controlName] = controlValue;
+  }
 
-//   return formValues;
-// };
+  return formValues;
+};
 
 const handleTodoFormSubmit = (e, todoForm) => {
-  console.log('Form submit: ', getFormValues());
+  console.log('Form submit: ', getFormValues(todoForm));
   e.preventDefault();
 
-  const formValues = getFormValues();
+  const formValues = getFormValues(todoForm);
+  if (!formValues.title || formValues.title.trim() === '') {
+    alert('Todo内容不能为空！');
+    return;
+  }
+
   const newTodo = {
-    id: 3, // should be a random number
+    id: Math.floor(Math.random() * 1000), // random number
     ...formValues,
   };
 
